@@ -3,8 +3,13 @@
 # model registry all live here with RBAC on top — not scattered across an
 # unrelated storage account and a compute subscription nobody tracks.
 
+locals {
+  # "" keeps the original names; "jd42" -> stnakobadevjd42, kv-nakoba-dev-jd42, acrnakobadevjd42
+  suffix_dash = var.name_suffix == "" ? "" : "-${var.name_suffix}"
+}
+
 resource "azurerm_storage_account" "ml" {
-  name                     = "stnakoba${var.environment}"
+  name                     = "stnakoba${var.environment}${var.name_suffix}"
   resource_group_name      = var.resource_group_name
   location                 = var.location
   account_tier             = "Standard"
@@ -14,7 +19,7 @@ resource "azurerm_storage_account" "ml" {
 }
 
 resource "azurerm_key_vault" "ml" {
-  name                       = "kv-nakoba-${var.environment}"
+  name                       = "kv-nakoba-${var.environment}${local.suffix_dash}"
   resource_group_name        = var.resource_group_name
   location                   = var.location
   tenant_id                  = data.azurerm_client_config.current.tenant_id
@@ -39,7 +44,7 @@ resource "azurerm_application_insights" "ml" {
 }
 
 resource "azurerm_container_registry" "ml" {
-  name                = "acrnakoba${var.environment}"
+  name                = "acrnakoba${var.environment}${var.name_suffix}"
   resource_group_name = var.resource_group_name
   location            = var.location
   sku                 = "Standard"

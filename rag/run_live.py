@@ -9,15 +9,16 @@ from azure.search.documents import SearchClient
 from openai import AzureOpenAI
 
 from rag.pipeline import answer_question
+from rag import settings
 
 
-TENANT_ID = "8f1f1c52-d507-4981-b0bc-dd9b2a0177d7"
-OPENAI_ENDPOINT = "https://oai-nakoba-dev.openai.azure.com/"
-SEARCH_ENDPOINT = "https://srch-nakoba-dev.search.windows.net"
-SEARCH_INDEX = "nakoba-rag-dev"
+TENANT_ID = settings.TENANT_ID
+OPENAI_ENDPOINT = settings.OPENAI_ENDPOINT
+SEARCH_ENDPOINT = settings.SEARCH_ENDPOINT
+SEARCH_INDEX = settings.SEARCH_INDEX
 
-EMBEDDING_MODEL = "text-embedding-3-large"
-CHAT_MODEL = "gpt-5-6-sol"
+EMBEDDING_MODEL = settings.EMBEDDING_DEPLOYMENT
+CHAT_MODEL = settings.CHAT_DEPLOYMENT
 
 
 credential = AzureCliCredential(tenant_id=TENANT_ID)
@@ -30,7 +31,7 @@ token_provider = get_bearer_token_provider(
 openai_client = AzureOpenAI(
     azure_endpoint=OPENAI_ENDPOINT,
     azure_ad_token_provider=token_provider,
-    api_version="2024-10-21",
+    api_version=settings.OPENAI_API_VERSION,
 )
 
 search_client = SearchClient(

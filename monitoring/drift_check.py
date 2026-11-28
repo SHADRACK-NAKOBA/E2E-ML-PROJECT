@@ -25,8 +25,11 @@ PREDICTION_RATE_ALERT_DELTA = 0.10  # 10 percentage point swing in flagged rate
 
 
 def population_stability_index(expected: pd.Series, actual: pd.Series, buckets: int = 10) -> float:
-    breakpoints = np.quantile(expected, np.linspace(0, 1, buckets + 1))
-    breakpoints[0], breakpoints[-1] = -np.inf, np.inf
+    # Count features (fault codes, prior claims) repeat quantile values, and
+    # pd.cut rejects duplicate edges, so keep only the unique inner edges.
+    # For continuous features this gives exactly the same bins as before.
+    quantiles = np.quantile(expected, np.linspace(0, 1, buckets + 1))
+    breakpoints = np.concatenate(([-np.inf], np.unique(quantiles[1:-1]), [np.inf]))
 
     expected_pct = pd.cut(expected, breakpoints).value_counts(normalize=True, sort=False)
     actual_pct = pd.cut(actual, breakpoints).value_counts(normalize=True, sort=False)

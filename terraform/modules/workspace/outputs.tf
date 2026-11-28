@@ -5,3 +5,5 @@ output "acr_id" { value = azurerm_container_registry.ml.id }
 output "key_vault_id" { value = azurerm_key_vault.ml.id }
 output "key_vault_uri" { value = azurerm_key_vault.ml.vault_uri }
 output "storage_account_id" { value = azurerm_storage_account.ml.id }
+output "storage_account_name" { value = azurerm_storage_account.ml.name }
+output "acr_name" { value = azurerm_container_registry.ml.name }

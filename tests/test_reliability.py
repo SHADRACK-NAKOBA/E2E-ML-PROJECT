@@ -77,3 +77,21 @@ def test_cache_key_stable_for_identical_inputs():
     k1 = build_cache_key("tenantA", "scope1", "v1", "p1", "m1", "same query text")
     k2 = build_cache_key("tenantA", "scope1", "v1", "p1", "m1", "same query text")
     assert k1.as_cache_string() == k2.as_cache_string()
+
+
+def test_authorization_denial_fails_fast_without_retry():
+    """A permission denial is a decision, not an outage: no backoff, no retries."""
+    from rag.guardrails import AuthorizationDeniedError
+
+    attempts = {"n": 0}
+    sleeps = []
+
+    def denied():
+        attempts["n"] += 1
+        raise AuthorizationDeniedError("Role 'guest' is not permitted")
+
+    with pytest.raises(NonRetryableError):
+        call_with_retry(denied, sleep=sleeps.append)
+
+    assert attempts["n"] == 1
+    assert sleeps == []
