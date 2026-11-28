@@ -43,3 +43,15 @@ variable "search_location" {
   description = "Azure region for the Azure AI Search service"
   type        = string
 }
+
+variable "name_suffix" {
+  description = "Optional suffix for globally unique names"
+  type        = string
+  default     = ""
+}
+
+variable "chat_deployment_name" {
+  description = "Deployment name for the chat model"
+  type        = string
+  default     = "gpt-5-6-sol"
+}

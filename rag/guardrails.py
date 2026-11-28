@@ -45,7 +45,15 @@ def check_groundedness(retrieved_scores: list[float]) -> GroundingResult:
 
 
 class AuthorizationDeniedError(Exception):
-    pass
+    """A permission decision, not an outage.
+
+    status_code lets agentic.reliability.call_with_retry classify it as AUTH
+    so it fails fast instead of being retried with backoff like a transient
+    5xx error.
+    """
+
+    status_code = 403
+    body = "authorization denied"
 
 
 class ActionAuthorizationGuard:

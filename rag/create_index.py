@@ -13,8 +13,10 @@ from azure.search.documents.indexes.models import (
     VectorSearchProfile,
 )
 
-SEARCH_ENDPOINT = "https://srch-nakoba-dev.search.windows.net"
-INDEX_NAME = "nakoba-rag-dev"
+from rag import settings
+
+SEARCH_ENDPOINT = settings.SEARCH_ENDPOINT
+INDEX_NAME = settings.SEARCH_INDEX
 VECTOR_DIMENSIONS = 3072
 VECTOR_PROFILE = "nakoba-vector-profile"
 HNSW_ALGORITHM = "nakoba-hnsw"

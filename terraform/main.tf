@@ -46,6 +46,7 @@ module "workspace" {
   resource_group_name = azurerm_resource_group.nakoba.name
   location            = azurerm_resource_group.nakoba.location
   environment         = var.environment
+  name_suffix         = var.name_suffix
   subnet_id           = module.networking.ml_subnet_id
   tags                = local.tags
 }
@@ -65,10 +66,12 @@ module "ai" {
   location            = azurerm_resource_group.nakoba.location
   search_location     = var.search_location
   environment         = var.environment
+  name_suffix         = var.name_suffix
   tags                = local.tags
 
   embedding_model_name    = var.embedding_model_name
   embedding_model_version = var.embedding_model_version
+  chat_deployment_name    = var.chat_deployment_name
   chat_model_name         = var.chat_model_name
   chat_model_version      = var.chat_model_version
 }

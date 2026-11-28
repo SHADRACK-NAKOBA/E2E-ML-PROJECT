@@ -6,13 +6,14 @@ from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 from azure.search.documents import SearchClient
 from openai import AzureOpenAI
 
+from rag import settings
 from rag.ingest import build_chunks, embed_chunks
 
-OPENAI_ENDPOINT = "https://oai-nakoba-dev.openai.azure.com/"
-OPENAI_DEPLOYMENT = "text-embedding-3-large"
+OPENAI_ENDPOINT = settings.OPENAI_ENDPOINT
+OPENAI_DEPLOYMENT = settings.EMBEDDING_DEPLOYMENT
 
-SEARCH_ENDPOINT = "https://srch-nakoba-dev.search.windows.net"
-SEARCH_INDEX = "nakoba-rag-dev"
+SEARCH_ENDPOINT = settings.SEARCH_ENDPOINT
+SEARCH_INDEX = settings.SEARCH_INDEX
 
 KNOWLEDGE_BASE = "rag/knowledge_base/documents.json"
 
@@ -28,7 +29,7 @@ def main() -> None:
     openai_client = AzureOpenAI(
         azure_endpoint=OPENAI_ENDPOINT,
         azure_ad_token_provider=token_provider,
-        api_version="2024-10-21",
+        api_version=settings.OPENAI_API_VERSION,
     )
 
     def embed_fn(texts: list[str]) -> list[list[float]]:

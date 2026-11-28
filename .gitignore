@@ -33,3 +33,7 @@ segment_eval_*.csv
 # ruff cache
 .ruff_cache/
 !terraform/envs/dev-backend.tfbackend
+
+# Lab: locally generated endpoint file, request bodies and outputs
+deploy/*.local.yml
+out/
