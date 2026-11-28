@@ -1,5 +1,7 @@
 # Nakoba — Runbook: Zero to Deployed
 
+> **Superseded.** This was the first draft runbook. Follow the maintained, tested step-by-step lab in [`docs/lab/`](lab/README.md) instead. It includes the `name_suffix` setup, exact OIDC roles and federated credentials, and fixes for every known error.
+
 Follow this top to bottom. Each step names the exact command and why it's
 there. Stop and fix before moving on if a step fails — later steps assume
 the prior ones succeeded.

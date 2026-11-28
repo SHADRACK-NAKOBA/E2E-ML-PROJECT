@@ -20,39 +20,39 @@
 2.  [What was built](#2-what-was-built)
 3.  [Final architecture](#3-final-architecture)
 4.  [Repository structure](#4-repository-structure)
-5.  [Phase 0 --- Prerequisites](#5-phase-0--prerequisites)
-6.  [Phase 1 --- Git and GitHub setup](#6-phase-1--git-and-github-setup)
-7.  [Phase 2 --- Azure authentication](#7-phase-2--azure-authentication)
+5.  [Phase 0 --- Prerequisites](#5-phase-0-----prerequisites)
+6.  [Phase 1 --- Git and GitHub setup](#6-phase-1-----git-and-github-setup)
+7.  [Phase 2 --- Azure authentication](#7-phase-2-----azure-authentication)
 8.  [Phase 3 --- Terraform remote
-    state](#8-phase-3--terraform-remote-state)
+    state](#8-phase-3-----terraform-remote-state)
 9.  [Phase 4 --- Provision Azure
-    infrastructure](#9-phase-4--provision-azure-infrastructure)
+    infrastructure](#9-phase-4-----provision-azure-infrastructure)
 10. [Phase 5 --- Azure ML environment, data, and
-    compute](#10-phase-5--azure-ml-environment-data-and-compute)
+    compute](#10-phase-5-----azure-ml-environment-data-and-compute)
 11. [Phase 6 --- Train, evaluate, and register the
-    model](#11-phase-6--train-evaluate-and-register-the-model)
+    model](#11-phase-6-----train-evaluate-and-register-the-model)
 12. [Phase 7 --- Deploy the managed online
-    endpoint](#12-phase-7--deploy-the-managed-online-endpoint)
+    endpoint](#12-phase-7-----deploy-the-managed-online-endpoint)
 13. [Phase 8 --- GitHub Actions CI/CD and
-    OIDC](#13-phase-8--github-actions-cicd-and-oidc)
+    OIDC](#13-phase-8-----github-actions-cicd-and-oidc)
 14. [Phase 9 --- Champion/challenger
-    governance](#14-phase-9--championchallenger-governance)
+    governance](#14-phase-9-----championchallenger-governance)
 15. [Phase 10 --- Azure OpenAI and Azure AI
-    Search](#15-phase-10--azure-openai-and-azure-ai-search)
+    Search](#15-phase-10-----azure-openai-and-azure-ai-search)
 16. [Phase 11 --- Build the RAG index and ingest
-    knowledge](#16-phase-11--build-the-rag-index-and-ingest-knowledge)
+    knowledge](#16-phase-11-----build-the-rag-index-and-ingest-knowledge)
 17. [Phase 12 --- Hybrid retrieval, reranking, and
-    grounding](#17-phase-12--hybrid-retrieval-reranking-and-grounding)
+    grounding](#17-phase-12-----hybrid-retrieval-reranking-and-grounding)
 18. [Phase 13 --- MCP and agentic
-    integration](#18-phase-13--mcp-and-agentic-integration)
+    integration](#18-phase-13-----mcp-and-agentic-integration)
 19. [Phase 14 --- Security and
-    authorization](#19-phase-14--security-and-authorization)
+    authorization](#19-phase-14-----security-and-authorization)
 20. [Phase 15 --- Testing and final
-    validation](#20-phase-15--testing-and-final-validation)
+    validation](#20-phase-15-----testing-and-final-validation)
 21. [Azure Portal click-by-click
     verification](#21-azure-portal-click-by-click-verification)
 22. [Troubleshooting --- errors encountered and
-    fixes](#22-troubleshooting--errors-encountered-and-fixes)
+    fixes](#22-troubleshooting-----errors-encountered-and-fixes)
 23. [Cost control](#23-cost-control)
 24. [Safe teardown](#24-safe-teardown)
 25. [Rebuild after teardown](#25-rebuild-after-teardown)

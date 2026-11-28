@@ -50,6 +50,7 @@ Git (source of truth)
 | `docs/DECISIONS.md`, `docs/DECISIONS_RAG_AGENTIC.md` | Every non-obvious design decision, and what I rejected | The "why," not just the "what" |
 | `docs/COPILOT_STUDIO_AND_TOOLING_NOTES.md` | Honest scoping of the two JD items that aren't buildable as generic code | Padding the repo with fake coverage is worse than naming the real gap |
 | `scripts/rollback.sh`, `scripts/promote_challenger.py` | One-command traffic rollback; champion-vs-challenger promotion gate | Rollback has to be a config change, not an incident-time investigation |
+| `docs/lab/`, `scripts/lab_env.sh` | Step-by-step lab to rebuild the whole platform in your own subscription; helper that exports your environment from Terraform outputs | A platform someone else can reproduce from the repo alone is the real test of "infrastructure as code" |
 
 ## The GenAI / agentic layer, concretely
 
@@ -58,27 +59,36 @@ Git (source of truth)
 - **The one rule that ties both together:** the model is never the authorization boundary. `rag/guardrails.py::ActionAuthorizationGuard` checks the real caller's real role against a server-side permission table on every tool call — a prompt-injected instruction in a retrieved document or a user message can't grant itself privileges. See `tests/test_guardrails.py` for the concrete test of that claim.
 
 
-## Quickstart
+## Build it yourself
+
+**[Step-by-step lab → `docs/lab/`](docs/lab/README.md)** takes you from an empty Azure subscription to this whole platform running in your own account: Terraform, training, the endpoint, CI/CD over OIDC, champion/challenger, RAG, MCP and drift. Every step has exact commands, expected output and fixes for known errors. Set your own `name_suffix` (lab Step 00) so your globally unique Azure names don't collide with anyone else's.
+
+The short version, once Steps 00–03 (tools, state storage, your `dev.tfvars`) are done:
 
 ```bash
-# 1. Provision the Azure ML workspace and supporting infra
-cd terraform && terraform init && terraform plan -var-file=envs/dev.tfvars
+# 1. Infrastructure (remote state)
+terraform -chdir=terraform init -backend-config=envs/dev-backend.tfbackend
+terraform -chdir=terraform apply -var-file=envs/dev.tfvars
+source scripts/lab_env.sh            # exports RG, WS, ENDPOINT_NAME, endpoints...
 
-# 2. Build and register the training environment
-az ml environment create -f environments/train-env.yml -g <rg> -w <workspace>
+# 2. Environment, data, training job
+az ml environment create -f environments/train-env.yml -g "$RG" -w "$WS"
+python src/generate_synthetic_data.py --rows 20000 --out data/synthetic_claims.csv
+az ml data create --name nakoba-synthetic-claims --version 1 --path data/synthetic_claims.csv --type uri_file -g "$RG" -w "$WS"
+JOB_NAME=$(az ml job create -f jobs/train-job.yml -g "$RG" -w "$WS" --query name -o tsv)
 
-# 3. Submit the training job (produces a lineage-tracked model)
-az ml job create -f jobs/train-job.yml -g <rg> -w <workspace>
+# 3. Register the champion from the exact job artifact (after the job completes)
+az ml model create --name nakoba-escalation-risk --version 1 --type mlflow_model \
+  --path "azureml://jobs/${JOB_NAME}/outputs/artifacts/paths/model/" -g "$RG" -w "$WS"
 
-# 4. Register the trained model (only after evaluation gate passes)
-az ml model create -f jobs/model-registration.yml -g <rg> -w <workspace>
-
-# 5. Deploy behind a managed online endpoint (canary traffic split)
-az ml online-endpoint create -f deploy/endpoint.yml -g <rg> -w <workspace>
-az ml online-deployment create -f deploy/deployment.yml -g <rg> -w <workspace>
+# 4. Entra-protected managed endpoint
+sed "s|\${{env.ENDPOINT_IDENTITY_ID}}|${ENDPOINT_IDENTITY_ID}|" deploy/endpoint.yml > deploy/endpoint.local.yml
+az ml online-endpoint create -f deploy/endpoint.local.yml --name "$ENDPOINT_NAME" -g "$RG" -w "$WS"
+az ml online-deployment create -f deploy/deployment.yml --endpoint-name "$ENDPOINT_NAME" --all-traffic -g "$RG" -w "$WS"
+az ml online-endpoint invoke --name "$ENDPOINT_NAME" --request-file deploy/sample-request.json -g "$RG" -w "$WS"
 ```
 
-Full step-by-step, including what each command actually does and the alternative I rejected at each step, is in `docs/DECISIONS.md`.
+Why each choice was made, and what was rejected, is in `docs/DECISIONS.md`. The full build history, including every error hit and its fix, is in `docs/END_TO_END_IMPLEMENTATION_GUIDE.md`.
 
 ## Status
 
